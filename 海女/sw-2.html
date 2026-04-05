@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海女文化｜互動導覽</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", sans-serif;
+  line-height: 1.8;
+  background: #f7f9fb;
+}
+
+header {
+  background: linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),
+  url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e");
+  color: white;
+  padding: 100px 20px;
+  text-align: center;
+}
+
+nav {
+  background: #0f4c75;
+  position: sticky;
+  top: 0;
+}
+
+nav ul {
+  display: flex;
+  justify-content: center;
+  list-style: none;
+  padding: 10px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 10px;
+}
+
+section {
+  max-width: 1000px;
+  margin: auto;
+  padding: 60px 20px;
+}
+
+h2 {
+  color: #0f4c75;
+  border-left: 6px solid #3282b8;
+  padding-left: 10px;
+}
+
+/* 地圖 */
+#map {
+  height: 400px;
+  border-radius: 10px;
+}
+
+/* 問答 */
+#quiz {
+  display: none;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  border: none;
+  background: #00b4d8;
+  color: white;
+  border-radius: 8px;
+}
+
+#progress {
+  height: 10px;
+  background: lightgray;
+}
+
+#bar {
+  height: 10px;
+  width: 0%;
+  background: green;
+}
+
+footer {
+  background: #0f4c75;
+  color: white;
+  text-align: center;
+  padding: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>海女文化</h1>
+  <p>以身入海、與浪共生</p>
+</header>
+
+<nav>
+<ul>
+  <li><a href="#what">什麼是海女</a></li>
+  <li><a href="#taiwan">台灣海女</a></li>
+  <li><a href="#issue">當代議題</a></li>
+  <li><a href="#gender">性別視角</a></li>
+  <li><a href="#future">未來與交流</a></li>
+  <li><a href="#mapSection">互動導覽</a></li>
+</ul>
+</nav>
+
+<section id="what">
+<h2>什麼是海女</h2>
+<p>海女是不使用氧氣瓶潛水採集海產的女性。</p>
+</section>
+
+<section id="taiwan">
+<h2>台灣海女</h2>
+<p>
+台灣海女分為「藏水」與「站山」，主要分布於北海岸，
+如馬崗等地，目前人數已大幅減少。
+</p>
+</section>
+
+<section id="issue">
+<h2>當代議題</h2>
+<p>
+海女人數高齡化、海洋資源枯竭，以及觀光過度包裝，
+都是目前的重要問題。
+</p>
+</section>
+
+<section id="gender">
+<h2>性別視角</h2>
+<p>
+海女展現女性在漁業中的重要角色，
+但同時也面臨勞動風險與性別分工限制。
+</p>
+</section>
+
+<section id="future">
+<h2>未來與交流</h2>
+<p>
+透過國際交流與永續觀光，
+海女文化正尋求新的傳承方式。
+</p>
+</section>
+
+<!-- 互動 -->
+<section id="mapSection">
+<h2>互動導覽</h2>
+<div id="map"></div>
+
+<div id="quiz">
+  <h3 id="question"></h3>
+  <div id="answers"></div>
+  <div id="progress"><div id="bar"></div></div>
+</div>
+</section>
+
+<footer>
+<p>© 海女文化專題</p>
+</footer>
+
+<script>
+var map = L.map('map').setView([34.35,136.83],5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
+.addTo(map);
+
+var locations = [
+ {lat:34.35,lng:136.83,name:"日本海女"},
+ {lat:33.25,lng:126.56,name:"韓國海女"}
+];
+
+locations.forEach(loc=>{
+ L.marker([loc.lat,loc.lng]).addTo(map)
+ .bindPopup(`<b>${loc.name}</b><br><button onclick="startQuiz()">開始</button>`);
+});
+
+const questions=[
+ {q:"海女是否用氧氣瓶？",a:["會","不會"],c:1},
+ {q:"海女採集什麼？",a:["石油","海藻"],c:1}
+];
+
+let i=0,s=0;
+
+function startQuiz(){
+ document.getElementById("quiz").style.display="block";
+ i=0;s=0;show();
+}
+
+function show(){
+ let q=questions[i];
+ document.getElementById("question").innerText=q.q;
+ let html="";
+ q.a.forEach((x,idx)=>{
+   html+=`<button onclick="check(${idx})">${x}</button>`;
+ });
+ document.getElementById("answers").innerHTML=html;
+ document.getElementById("bar").style.width=(i/questions.length*100)+"%";
+}
+
+function check(idx){
+ if(idx===questions[i].c){s++;}
+ i++;
+ if(i<questions.length){show();}
+ else{
+   document.getElementById("quiz").innerHTML=`完成 分數:${s}`;
+ }
+}
+</script>
+
+</body>
+</html>
